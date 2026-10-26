@@ -20,8 +20,8 @@ body {
   justify-content: center;
   padding: 32px;
   background-color: hsl(0, 0%, 80%);
-  border: 4px solid hsl(0, 0%, 50%);
-  border-radius: 8px;
+  border: 4px solid darkcyan;
+  border-radius: 32px;
   gap: 32px;
   box-shadow: 0 16px 16px hsl(0, 0%, 0%, 10%);
 }
@@ -41,15 +41,17 @@ body {
 
 .display {
   background-color: hsl(0, 0%, 70%);
-  width: 548px;
+  width: 448px;
   border: 4px solid hsl(0, 0%, 50%);
   padding: 8px;
 }
 
 .display .top-display {
   font-size: 32px;
+  height: 32px;
   text-align: right;
 }
+
 .display .main-display {
   font-size: 48px;
   text-align: right;
@@ -70,25 +72,26 @@ body {
 }
 
 .buttons .top-buttons button {
-  width: 266px;
+  width: 216px;
 }
 
 .buttons .number-buttons {
-  max-width: 548px;
+  max-width: 448px;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 16px;
 }
 
 .buttons .number-buttons button {
-  width: 125px;
+  width: 100px;
 }
 
 button {
   background-color: white;
   font-weight: bold;
-  font-size: 48px;
+  font-size: 36px;
   padding: 16px;
   border: 2px solid hsl(0, 0%, 50%);
   border-radius: 16px;
