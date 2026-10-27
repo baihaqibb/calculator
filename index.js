@@ -18,10 +18,10 @@ Array.from(operators).forEach((n) =>
   n.addEventListener("click", (e) => appendOperator(e.target.textContent)),
 );
 
-let firstNum = "";
-let operator = "";
-let secondNum = "";
-let res = "";
+let mainDisplayText = "0";
+let operator = null;
+let firstNum = null;
+let secondNum = null;
 
 clearBtn.addEventListener("click", () => clear());
 backspaceBtn.addEventListener("click", () => backspace());
@@ -30,66 +30,64 @@ evaluate.addEventListener("click", () => calculateAndDisplay());
 
 const appendNumber = (x) => {
   clearError();
-  if (!operator) {
-    firstNum += x;
-    changeMainDisplay(firstNum);
-  } else {
-    secondNum += x;
-    changeMainDisplay(secondNum);
-  }
+  mainDisplayText = mainDisplayText !== "0" ? mainDisplayText + x : x;
+  changeMainDisplay(mainDisplayText);
+  if (!operator) firstNum = Number(mainDisplayText);
+  else secondNum = Number(mainDisplayText);
 };
 
 const appendOperator = (x) => {
   clearError();
-  if (!firstNum && !res) firstNum = "0";
-  if (!firstNum && res) firstNum = res;
   if (secondNum) {
-    calculateAndDisplay();
-    firstNum = res;
-    secondNum = "";
+    firstNum = calculate(operator, firstNum, secondNum);
+    secondNum = null;
   }
   operator = x;
+  mainDisplayText = "0";
   changeTopDisplay(`${firstNum}${operator}`);
 };
 
 const calculateAndDisplay = () => {
-  if (!firstNum) firstNum = res && res !== "" ? res : "0";
-  if (operator && !secondNum) secondNum = firstNum;
-  changeTopDisplay(`${firstNum}${operator}${secondNum}=`);
-  res = calculate(operator, firstNum, secondNum);
-  changeMainDisplay(res);
-  firstNum = "";
-  operator = "";
-  secondNum = "";
+  if (operator) {
+    secondNum = secondNum ?? Number(mainDisplay.textContent);
+    changeTopDisplay(`${firstNum}${operator}${secondNum}=`);
+    firstNum = calculate(operator, firstNum, secondNum);
+  } else {
+    changeTopDisplay(`${firstNum}=`);
+  }
+  mainDisplayText = "0";
+  changeMainDisplay(firstNum);
+  operator = null;
+  secondNum = null;
 };
 
 const clear = () => {
-  firstNum = "";
-  operator = "";
-  secondNum = "";
-  res = "";
   resetDisplays();
+  mainDisplayText = "0";
+  operator = null;
+  firstNum = null;
+  secondNum = null;
 };
 
 const clearError = () => {
-  if (res && isNaN(res)) {
-    res = "";
-    topDisplay.textContent = "";
+  if (isNaN(firstNum)) {
+    clear();
   }
 };
 
 const backspace = () => {
-  if (operator === "" && secondNum === "" && firstNum !== "") {
-    firstNum = firstNum.slice(0, firstNum.length - 1);
-    changeMainDisplay(firstNum);
-  } else if (operator !== "" && secondNum !== "") {
-    secondNum = secondNum.slice(0, secondNum.length - 1);
-    changeMainDisplay(secondNum);
-  }
+  clearError();
+  mainDisplayText =
+    mainDisplayText.length > 1
+      ? mainDisplayText.slice(0, mainDisplayText.length - 1)
+      : "0";
+  changeMainDisplay(mainDisplayText);
+  if (!operator) firstNum = Number(mainDisplayText);
+  else secondNum = Number(mainDisplayText);
 };
 
 const changeMainDisplay = (string) => {
-  mainDisplay.textContent = string === "" ? "0" : string;
+  mainDisplay.textContent = string;
 };
 
 const changeTopDisplay = (string) => {
@@ -112,7 +110,7 @@ const calculate = (operator, a, b) => {
     case "/":
       if (Number(b) === 0) return "ERROR";
       return Number(a) / Number(b);
-    case "":
+    case null:
       return Number(a);
     default:
       return "ERROR";
