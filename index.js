@@ -5,6 +5,7 @@ const numbers = document.querySelectorAll(".number-buttons .numbers");
 const operators = document.querySelectorAll(".number-buttons .operators");
 
 const clearBtn = document.querySelector("#clear");
+const backspaceBtn = document.querySelector("#backspace");
 
 const decimal = document.querySelector("#decimal");
 const evaluate = document.querySelector("#evaluate");
@@ -23,6 +24,7 @@ let secondNum = "";
 let res = "";
 
 clearBtn.addEventListener("click", () => clear());
+backspaceBtn.addEventListener("click", () => backspace());
 
 evaluate.addEventListener("click", () => calculateAndDisplay());
 
@@ -76,8 +78,18 @@ const clearError = () => {
   }
 };
 
+const backspace = () => {
+  if (operator === "" && secondNum === "" && firstNum !== "") {
+    firstNum = firstNum.slice(0, firstNum.length - 1);
+    changeMainDisplay(firstNum);
+  } else if (operator !== "" && secondNum !== "") {
+    secondNum = secondNum.slice(0, secondNum.length - 1);
+    changeMainDisplay(secondNum);
+  }
+};
+
 const changeMainDisplay = (string) => {
-  mainDisplay.textContent = string;
+  mainDisplay.textContent = string === "" ? "0" : string;
 };
 
 const changeTopDisplay = (string) => {
