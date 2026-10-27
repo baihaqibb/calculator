@@ -26,6 +26,8 @@ let secondNum = null;
 clearBtn.addEventListener("click", () => clear());
 backspaceBtn.addEventListener("click", () => backspace());
 
+decimal.addEventListener("click", () => appendDecimal());
+
 evaluate.addEventListener("click", () => calculateAndDisplay());
 
 const appendNumber = (x) => {
@@ -47,12 +49,21 @@ const appendOperator = (x) => {
   changeTopDisplay(`${firstNum}${operator}`);
 };
 
+const appendDecimal = () => {
+  if (mainDisplayText.includes(".")) return;
+  mainDisplayText += ".";
+  changeMainDisplay(mainDisplayText);
+  if (!operator) firstNum = Number(mainDisplayText);
+  else secondNum = Number(mainDisplayText);
+};
+
 const calculateAndDisplay = () => {
   if (operator) {
     secondNum = secondNum ?? Number(mainDisplay.textContent);
     changeTopDisplay(`${firstNum}${operator}${secondNum}=`);
     firstNum = calculate(operator, firstNum, secondNum);
   } else {
+    firstNum = firstNum ?? "0";
     changeTopDisplay(`${firstNum}=`);
   }
   mainDisplayText = "0";
@@ -102,14 +113,14 @@ const resetDisplays = () => {
 const calculate = (operator, a, b) => {
   switch (operator) {
     case "+":
-      return Number(a) + Number(b);
+      return Math.round((Number(a) + Number(b)) * 1000) / 1000;
     case "-":
-      return Number(a) - Number(b);
+      return Math.round((Number(a) - Number(b)) * 1000) / 1000;
     case "*":
-      return Number(a) * Number(b);
+      return Math.round(Number(a) * Number(b) * 1000) / 1000;
     case "/":
       if (Number(b) === 0) return "ERROR";
-      return Number(a) / Number(b);
+      return Math.round((Number(a) / Number(b)) * 1000) / 1000;
     case null:
       return Number(a);
     default:
