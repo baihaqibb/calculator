@@ -4,6 +4,8 @@ const mainDisplay = document.querySelector(".main-display");
 const numbers = document.querySelectorAll(".number-buttons .numbers");
 const operators = document.querySelectorAll(".number-buttons .operators");
 
+const clearBtn = document.querySelector("#clear");
+
 const decimal = document.querySelector("#decimal");
 const evaluate = document.querySelector("#evaluate");
 
@@ -20,27 +22,23 @@ let operator = "";
 let secondNum = "";
 let res = "";
 
+clearBtn.addEventListener("click", () => clear());
+
 evaluate.addEventListener("click", () => calculateAndDisplay());
 
 const appendNumber = (x) => {
-  if (res && isNaN(res)) {
-    res = "";
-    topDisplay.textContent = "";
-  }
+  clearError();
   if (!operator) {
     firstNum += x;
-    mainDisplay.textContent = firstNum;
+    changeMainDisplay(firstNum);
   } else {
     secondNum += x;
-    mainDisplay.textContent = secondNum;
+    changeMainDisplay(secondNum);
   }
 };
 
 const appendOperator = (x) => {
-  if (res && isNaN(res)) {
-    res = "";
-    topDisplay.textContent = "";
-  }
+  clearError();
   if (!firstNum && !res) firstNum = "0";
   if (!firstNum && res) firstNum = res;
   if (secondNum) {
@@ -49,18 +47,46 @@ const appendOperator = (x) => {
     secondNum = "";
   }
   operator = x;
-  topDisplay.textContent = `${firstNum}${operator}`;
+  changeTopDisplay(`${firstNum}${operator}`);
 };
 
 const calculateAndDisplay = () => {
-  if (!firstNum) firstNum = res ?? "0";
+  if (!firstNum) firstNum = res && res !== "" ? res : "0";
   if (operator && !secondNum) secondNum = firstNum;
-  topDisplay.textContent = `${firstNum}${operator}${secondNum}=`;
+  changeTopDisplay(`${firstNum}${operator}${secondNum}=`);
   res = calculate(operator, firstNum, secondNum);
+  changeMainDisplay(res);
   firstNum = "";
   operator = "";
   secondNum = "";
-  mainDisplay.textContent = res;
+};
+
+const clear = () => {
+  firstNum = "";
+  operator = "";
+  secondNum = "";
+  res = "";
+  resetDisplays();
+};
+
+const clearError = () => {
+  if (res && isNaN(res)) {
+    res = "";
+    topDisplay.textContent = "";
+  }
+};
+
+const changeMainDisplay = (string) => {
+  mainDisplay.textContent = string;
+};
+
+const changeTopDisplay = (string) => {
+  topDisplay.textContent = string;
+};
+
+const resetDisplays = () => {
+  mainDisplay.textContent = "0";
+  topDisplay.textContent = "";
 };
 
 const calculate = (operator, a, b) => {
